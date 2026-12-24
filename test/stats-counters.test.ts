@@ -60,7 +60,7 @@ describe('reset-aware reading stats (#80)', () => {
     await f.put('global', global());
     await f.put('global', global(0, { anchor_day: 9802, history_b64: Buffer.from([1]).toString('base64'), streak: 1 }));
     const s = await f.get('summary');
-    expect(s).toMatchObject({ seconds: 3600, sessions: 10, pages: 200, completed: 1, anchor_day: 9802, streak: 3 });
+    expect(s).toMatchObject({ seconds: 3600, sessions: 10, pages: 200, completed: 1, anchor_day: 9802, streak: 4 });
     expect(Buffer.from(s.history_b64, 'base64')[0]).toBe(0b11101);
     expect(s.tod).toEqual([3600, 0, 0, 0]);
   });

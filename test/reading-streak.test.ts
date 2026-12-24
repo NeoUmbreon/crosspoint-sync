@@ -41,6 +41,8 @@ describe('combined streak download', () => {
     expect(combineReadingStreak([], days, 300, midnight)).toMatchObject({ streak: 2, anchor_day: day('2026-12-31') });
     expect(combineReadingStreak([], days, -540, midnight)).toMatchObject({ streak: 3, anchor_day: day('2027-01-01') });
     expect(combineReadingStreak([snapshot('2026-11-03', [0, 2, 3])], [], 240,
+      Date.parse('2026-11-03T16:00:00Z'))).toMatchObject({ streak: 3, current_streak: 3 });
+    expect(combineReadingStreak([snapshot('2026-11-03', [0, 3, 4])], [], 240,
       Date.parse('2026-11-03T16:00:00Z'))).toMatchObject({ streak: 2, current_streak: 1 });
     expect(combineReadingStreak([snapshot('2026-11-01', [0, 1, 2])], ['2026-11-01'], 0, now))
       .toMatchObject({ streak: 1, current_streak: 1 });

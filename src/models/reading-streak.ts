@@ -25,9 +25,9 @@ export function combineReadingStreak(
     }
   }
   const history = Buffer.alloc(HISTORY_BYTES);
-  let longest = 0, run = 0, previous = -2;
+  let longest = 0, run = 0, previous = -3;
   for (const day of [...days].sort((a, b) => a - b)) {
-    run = day === previous + 1 ? run + 1 : 1;
+    run = day - previous <= 2 ? run + 1 : 1;
     longest = Math.max(longest, run);
     previous = day;
     const bit = today - day;

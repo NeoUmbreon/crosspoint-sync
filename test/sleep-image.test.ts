@@ -43,8 +43,8 @@ describe('sleep image data', () => {
   });
 
   it.each([
-    ['2027-03-14T12:00:00Z', '2027-03-13T04:30:00Z', 0],
-    ['2026-11-02T12:00:00Z', '2026-11-01T04:30:00Z', 1],
+    ['2027-03-15T12:00:00Z', '2027-03-13T04:30:00Z', 0],
+    ['2026-11-03T12:00:00Z', '2026-11-01T04:30:00Z', 1],
   ])('keeps near-midnight streak days on their historical side of DST (%s)', async (now, event, expected) => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(now));

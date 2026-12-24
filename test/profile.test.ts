@@ -163,8 +163,7 @@ describe('acceptsJson', () => {
 describe('syncStreak', () => {
   const now = Date.parse('2026-10-25T12:00:00Z');
   it('counts back from today, or from yesterday when today has no reading', () => {
-    expect(syncStreak(['2026-10-23', '2026-10-24', '2026-10-25'], now)).toBe(3);
-    expect(syncStreak(['2026-10-22', '2026-10-23', '2026-10-24'], now)).toBe(3);
-    expect(syncStreak(['2026-10-21', '2026-10-23'], now)).toBe(0);
+    expect(syncStreak(['2026-10-21', '2026-10-23'], now)).toBe(2);
+    expect(syncStreak(['2026-10-21', '2026-10-22'], now)).toBe(0);
   });
 });

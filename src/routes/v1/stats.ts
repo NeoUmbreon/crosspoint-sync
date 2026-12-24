@@ -581,12 +581,19 @@ export function statsRoutes(db: DB, http?: HttpTransport): Hono<AppEnv> {
       const past = [...read].filter((d) => d <= today).sort((a, b) => a - b);
       let longest = 0;
       for (let i = 0, run = 0; i < past.length; i++) {
-        run = i > 0 && past[i] === past[i - 1] + 1 ? run + 1 : 1;
+        run = i > 0 && past[i] - past[i - 1] <= 2 ? run + 1 : 1;
         longest = Math.max(longest, run);
       }
-      // Today counts once read; until then the streak runs to yesterday.
+      // Today counts once read; until then the streak runs from yesterday, allowing a 1-day grace gap.
       let current = 0;
-      for (let d = read.has(today) ? today : today - 1; read.has(d); d--) current++;
+      for (let d = read.has(today) ? today : today - 1, misses = 0; ; d--) {
+        if (read.has(d)) {
+          current++;
+          misses = 0;
+        } else if (++misses > 1) {
+          break;
+        }
+      }
       const history = Buffer.alloc(Math.ceil(days / 8));
       for (const d of past) if (today - d < days) history[(today - d) >> 3] |= 1 << ((today - d) & 7);
       const countable = books.filter((b) => !excludedFinished.has(b.document));

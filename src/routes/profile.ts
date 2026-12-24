@@ -69,14 +69,22 @@ export function acceptsJson(accept: string | undefined): boolean {
   return false;
 }
 
-/** Consecutive reading days (YYYY-MM-DD, sorted) ending today or yesterday, in UTC. */
+/** Reading days (YYYY-MM-DD, sorted) ending today or yesterday in UTC, allowing a 1-day grace gap. */
 export function syncStreak(days: string[], now = Date.now()): number {
   // ponytail: UTC days, the visitor's and reader's time zones are unknown here.
   const set = new Set(days);
   const day = (offset: number) => new Date(now - offset * 86400000).toISOString().slice(0, 10);
   let offset = set.has(day(0)) ? 0 : 1;
   let streak = 0;
-  while (set.has(day(offset++))) streak++;
+  let misses = 0;
+  while (true) {
+    if (set.has(day(offset++))) {
+      streak++;
+      misses = 0;
+    } else if (++misses > 1) {
+      break;
+    }
+  }
   return streak;
 }
 

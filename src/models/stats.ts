@@ -183,27 +183,39 @@ export function combineHistory(
   return { anchorDay, history: combined };
 }
 
-/** Longest run of consecutive reading days within the bitmap window. */
+/** Longest run of reading days within the bitmap window, allowing a 1-day grace gap. */
 export function longestStreak(history: Buffer): number {
   let longest = 0;
   let run = 0;
+  let misses = 0;
   for (let n = 0; n < HISTORY_DAYS; n++) {
     if (getBit(history, n)) {
       run++;
+      misses = 0;
       if (run > longest) longest = run;
-    } else {
-      run = 0;
+    } else if (run > 0) {
+      misses++;
+      if (misses > 1) {
+        run = 0;
+        misses = 0;
+      }
     }
   }
   return longest;
 }
 
-/** Streak ending at the anchor day (today counts if set; else counts from yesterday). */
+/** Streak ending at the anchor day (today counts if set; allows a single 1-day grace gap). */
 export function currentStreak(history: Buffer): number {
   let streak = 0;
+  let misses = 0;
   let n = getBit(history, 0) ? 0 : 1;
-  while (n < HISTORY_DAYS && getBit(history, n)) {
-    streak++;
+  while (n < HISTORY_DAYS) {
+    if (getBit(history, n)) {
+      streak++;
+      misses = 0;
+    } else if (++misses > 1) {
+      break;
+    }
     n++;
   }
   return streak;

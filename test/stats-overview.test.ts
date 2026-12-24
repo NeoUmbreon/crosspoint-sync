@@ -32,8 +32,8 @@ describe('GET /api/v1/stats/overview', () => {
       anchor_day: 9793, // 2026-10-24
       days: 10,
       reading_days: 6,
-      current_streak: 2, // 10-23 and 10-24; 10-22 was a gap
-      longest_streak: 2,
+      current_streak: 4, // 10-20, 10-21, 10-23, 10-24; 10-22 bridged by 1-day grace
+      longest_streak: 4,
       books_finished: 2,
       finished_this_year: 1,
       seconds: 3000,

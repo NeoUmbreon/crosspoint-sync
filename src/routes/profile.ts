@@ -72,7 +72,12 @@ export function acceptsJson(accept: string | undefined): boolean {
 /** Reading days (YYYY-MM-DD, sorted) ending today or yesterday in UTC, allowing a 1-day grace gap. */
 export function syncStreak(days: string[], now = Date.now()): number {
   // ponytail: UTC days, the visitor's and reader's time zones are unknown here.
-  const set = new Set(days);
+  const resetDate = process.env.STREAK_RESET_DATE?.trim();
+  const filtered = resetDate && /^\d{4}-\d{2}-\d{2}$/.test(resetDate)
+    ? days.filter((d) => d >= resetDate)
+    : days;
+  const set = new Set(filtered);
+  // ponytail: UTC days, the visitor's and reader's time zones are unknown here.
   const day = (offset: number) => new Date(now - offset * 86400000).toISOString().slice(0, 10);
   let offset = set.has(day(0)) ? 0 : 1;
   let streak = 0;

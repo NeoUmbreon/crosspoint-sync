@@ -10,6 +10,7 @@ import {
   parseGlobalStats,
   parseDailyReading,
   parseCounterId,
+  streakResetDay,
   type BookStatsSnapshot,
   type DailyReading,
   type GlobalStatsSnapshot,
@@ -552,8 +553,10 @@ export function statsRoutes(db: DB, http?: HttpTransport): Hono<AppEnv> {
         longest = Math.max(longest, run);
       }
       // Today counts once read; until then the streak runs from yesterday, allowing a 1-day grace gap.
+      const resetDay = streakResetDay();
       let current = 0;
       for (let d = read.has(today) ? today : today - 1, misses = 0; ; d--) {
+        if (resetDay !== null && d < resetDay) break;
         if (read.has(d)) {
           current++;
           misses = 0;

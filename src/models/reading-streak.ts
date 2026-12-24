@@ -38,6 +38,6 @@ export function combineReadingStreak(
     anchor_day: today,
     history_b64: history.toString('base64'),
     streak: longest,
-    current_streak: currentStreak(history),
+    current_streak: currentStreak(history, today),
   };
 }

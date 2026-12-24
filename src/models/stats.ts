@@ -204,12 +204,22 @@ export function longestStreak(history: Buffer): number {
   return longest;
 }
 
+export function streakResetDay(): number | null {
+  const raw = process.env.STREAK_RESET_DATE?.trim();
+  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  return Math.floor((Date.parse(`${raw}T00:00:00Z`) - Date.UTC(2000, 0, 1)) / 86400000);
+}
+
 /** Streak ending at the anchor day (today counts if set; allows a single 1-day grace gap). */
-export function currentStreak(history: Buffer): number {
+export function currentStreak(history: Buffer, anchorDay?: number): number {
+  const resetDay = streakResetDay();
+  const limit = resetDay !== null && anchorDay !== undefined
+    ? Math.min(HISTORY_DAYS, anchorDay - resetDay + 1)
+    : HISTORY_DAYS;
   let streak = 0;
   let misses = 0;
   let n = getBit(history, 0) ? 0 : 1;
-  while (n < HISTORY_DAYS) {
+  while (n < limit) {
     if (getBit(history, n)) {
       streak++;
       misses = 0;
@@ -260,7 +270,7 @@ export function combineGlobalStats(snapshots: GlobalStatsSnapshot[]): GlobalStat
   sum.history_b64 = history.toString('base64');
   // A device-reported streak can predate the 730-day window, so keep the max of both.
   sum.streak = Math.max(longestStreak(history), ...snapshots.map((s) => s.streak), 0);
-  sum.current_streak = currentStreak(history);
+  sum.current_streak = currentStreak(history, sum.anchor_day);
   return sum;
 }
 

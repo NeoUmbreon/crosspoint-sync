@@ -358,6 +358,7 @@ export function statsRoutes(db: DB, http?: HttpTransport): Hono<AppEnv> {
     `).all(user.id) as { device_id: string; device: string; updated_at: number }[];
     return c.json({
       ...summary,
+      streak_reset_date: process.env.STREAK_RESET_DATE?.trim() || null,
       daily: [...daily].sort(([a], [b]) => a.localeCompare(b)).map(([date, seconds]) => ({ date, seconds, minutes: seconds / 60 })),
       bookorbit: bookorbitExclusions(imported),
       devices: [...rows.map((r) => ({

@@ -35,11 +35,22 @@ export function readingStreak(summary, activity) {
   if (!hasDatedHistory(summary, activity)) return summary?.current_streak ?? 0
   const { read, anchor } = decodeHistory(summary?.history_b64, summary?.anchor_day ?? 0, activity?.reading_days)
   const today = Date.parse(`${localDay(new Date())}T00:00:00Z`)
+  const resetDate = summary?.streak_reset_date
+  const resetTime = typeof resetDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(resetDate)
+    ? Date.parse(`${resetDate}T00:00:00Z`)
+    : null
   const offset = (anchor.getTime() - today) / DAY_MS
   let n = read(offset) ? offset : offset + 1
   let streak = 0
-  while (read(n)) {
-    streak++
+  let misses = 0
+  while (true) {
+    if (resetTime !== null && anchor.getTime() - n * DAY_MS < resetTime) break
+    if (read(n)) {
+      streak++
+      misses = 0
+    } else if (++misses > 1) {
+      break
+    }
     n++
   }
   return streak
@@ -59,7 +70,7 @@ export function longestReadingStreak(summary, activity) {
   let longest = 0, run = 0, previous
   for (const day of [...dates].sort()) {
     const time = Date.parse(`${day}T00:00:00Z`)
-    run = time - previous === DAY_MS ? run + 1 : 1
+    run = time - previous <= 2 * DAY_MS ? run + 1 : 1
     longest = Math.max(longest, run)
     previous = time
   }
